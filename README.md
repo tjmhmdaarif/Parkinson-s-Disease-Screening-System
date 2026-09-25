@@ -23,6 +23,12 @@ This system utilizes:
 - **Weighted Voting Mechanism**: For accurate stage classification
 - **Advanced Signal Processing**: For high-quality feature extraction
 
+## System working video
+
+https://github.com/user-attachments/assets/f994833c-8cb3-4c87-96ef-4962b869128d
+
+
+
 ## 🚀 Quick Start
 
 ### Prerequisites
