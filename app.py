@@ -13,6 +13,8 @@ import gradio as gr
 from datetime import datetime
 from PIL import Image
 import warnings
+import reporting
+import smtp_sender
 warnings.filterwarnings('ignore')
 
 """
@@ -1005,6 +1007,31 @@ button:hover {
 }
 """
 
+def send_pdf_report(recipient, consent):
+    """Build a PDF of the latest analysis and email it through Gmail SMTP."""
+    if current_prediction is None or current_features is None:
+        return "Run **Analyze Voice** first, then send the report."
+    if not consent:
+        return "Tick the consent box before sending a health report."
+    recipient = (recipient or "").strip()
+    if "@" not in recipient or " " in recipient:
+        return "Enter a valid recipient email address."
+    try:
+        names = feature_info["feature_names"] if feature_info else list(current_features.keys())
+        now = datetime.now()
+        pdf = reporting.build_report_pdf(current_prediction, current_features, names, generated_at=now)
+        smtp_sender.send_email(
+            recipient,
+            "Parkinson's voice screening report",
+            "Attached is your voice screening report. It is a screening aid, not a diagnosis.",
+            attachment=pdf,
+            attachment_name=f"parkinsons_report_{now:%Y%m%d_%H%M%S}.pdf",
+        )
+        return f"✅ Report sent to {recipient}."
+    except Exception as exc:
+        return f"❌ Could not send the report: {exc}"
+
+
 with gr.Blocks(title="Parkinson's Disease Detection System", theme=gr.themes.Soft(), css=custom_css) as demo:
 
     # Professional Header
@@ -1076,6 +1103,15 @@ with gr.Blocks(title="Parkinson's Disease Detection System", theme=gr.themes.Sof
                     with gr.Row():
                         analyze_btn = gr.Button("🔬 Analyze Voice", variant="primary", size="lg", scale=3)
                         clear_btn = gr.Button("🔄 Clear All", variant="secondary", size="lg", scale=1)
+
+                    gr.Markdown("### 📄 Email PDF report")
+                    report_email = gr.Textbox(label="Recipient email", placeholder="name@example.com")
+                    report_consent = gr.Checkbox(
+                        label="The recipient is authorised to receive this health screening result",
+                        value=False,
+                    )
+                    send_report_btn = gr.Button("✉️ Email PDF report", variant="secondary")
+                    report_status = gr.Markdown("")
 
                 with gr.Column(scale=3):
                     gr.Markdown("""
@@ -1190,6 +1226,12 @@ with gr.Blocks(title="Parkinson's Disease Detection System", theme=gr.themes.Sof
         fn=classify_stage,
         inputs=[audio_input],
         outputs=[stage_output, stage_features_output, stage_img1, stage_img2]
+    )
+
+    send_report_btn.click(
+        fn=send_pdf_report,
+        inputs=[report_email, report_consent],
+        outputs=[report_status]
     )
 
     clear_btn.click(

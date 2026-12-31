@@ -215,3 +215,18 @@ For issues or questions:
 **Version**: 1.0  
 **Last Updated**: 2025  
 **Built with**: Gradio, Librosa, Praat-Parselmouth, scikit-learn
+
+## Email the PDF report (Gmail SMTP)
+
+After **Analyze Voice**, enter a recipient, tick the consent box, and click **Email PDF report**. The app sends the PDF using a Gmail account and an App Password.
+
+1. Turn on 2-Step Verification for the Gmail account.
+2. Create an App Password at Google Account → Security → App passwords, and copy the 16-character code.
+3. Set these environment variables (Render: Environment tab, or your shell). Do not put them in code:
+   - `GMAIL_USER` = the Gmail address
+   - `GMAIL_APP_PASSWORD` = the 16-character App Password
+4. Restart the app.
+
+**Note:** some hosts, including Render's free tier, block outbound SMTP (ports 465 and 587). If the send fails with a timeout, run the app on your own computer, or on a host that allows SMTP.
+
+Run the tests with `python -m unittest tests.test_report_email`.
